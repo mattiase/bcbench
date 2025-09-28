@@ -1,0 +1,116 @@
+From 41594ebce37fde56f31f703825b7787faed2fe79 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
+Date: Tue, 23 Sep 2025 10:50:03 +0200
+Subject: [PATCH 09/10] drop op as a global interpreter register
+
+This makes the byte-code engine smaller but perhaps slower. Measure!
+---
+ src/bytecode.c | 26 +++++++++++++-------------
+ 1 file changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/src/bytecode.c b/src/bytecode.c
+index c38cafb8a5e..cc06e0138ce 100644
+--- a/src/bytecode.c
++++ b/src/bytecode.c
+@@ -535,19 +535,19 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
+ 
+   while (true)
+     {
+-      ptrdiff_t op;
+       ptrdiff_t arg;
+       enum handlertype type;
+ 
+       if (BYTE_CODE_SAFE && !valid_sp (&current_thread->bc, top))
+ 	emacs_abort ();
+ 
++#ifndef BYTE_CODE_THREADED
++      ptrdiff_t op = FETCH;
+ #ifdef BYTE_CODE_METER
+       int prev_op = this_op;
+-      this_op = op = FETCH;
++      this_op = op;
+       METER_CODE (prev_op, op);
+-#elif !defined BYTE_CODE_THREADED
+-      op = FETCH;
++#endif
+ #endif
+ 
+       /* The interpreter can be compiled one of two ways: as an
+@@ -563,7 +563,7 @@ #define CASE(OP) insn_ ## OP
+       /* NEXT is invoked at the end of an instruction to go to the
+ 	 next instruction.  It is either a computed goto, or a
+ 	 plain break.  */
+-#define NEXT goto *(targets[op = FETCH])
++#define NEXT goto *(targets[FETCH])
+       /* FIRST is like NEXT, but is only used at the start of the
+ 	 interpreter body.  In the switch-based interpreter it is the
+ 	 switch, so the threaded definition must include a semicolon.  */
+@@ -613,7 +613,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	CASE (Bvarref3):
+ 	CASE (Bvarref4):
+ 	CASE (Bvarref5):
+-	  arg = op - Bvarref;
++	  arg = pc[-1] - Bvarref;
+ 	  goto varref;
+ 
+ 	/* This seems to be the most frequently executed byte-code
+@@ -682,7 +682,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	CASE (Bvarset3):
+ 	CASE (Bvarset4):
+ 	CASE (Bvarset5):
+-	  arg = op - Bvarset;
++	  arg = pc[-1] - Bvarset;
+ 	  goto varset;
+ 
+ 	CASE (Bvarset7):
+@@ -726,7 +726,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	CASE (Bvarbind3):
+ 	CASE (Bvarbind4):
+ 	CASE (Bvarbind5):
+-	  arg = op - Bvarbind;
++	  arg = pc[-1] - Bvarbind;
+ 	varbind:
+ 	  /* Specbind can signal and thus GC.  */
+ 	  specbind (vectorp[arg], POP);
+@@ -746,7 +746,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	CASE (Bcall3):
+ 	CASE (Bcall4):
+ 	CASE (Bcall5):
+-	  arg = op - Bcall;
++	  arg = pc[-1] - Bcall;
+ 	docall:
+ 	  {
+ 	    DISCARD (arg);
+@@ -831,7 +831,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	CASE (Bunbind3):
+ 	CASE (Bunbind4):
+ 	CASE (Bunbind5):
+-	  arg = op - Bunbind;
++	  arg = pc[-1] - Bunbind;
+ 	dounbind:
+ 	  unbind_to (specpdl_ref_add (SPECPDL_INDEX (), -arg), Qnil);
+ 	  NEXT;
+@@ -1697,7 +1697,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	CASE (Bstack_ref4):
+ 	CASE (Bstack_ref5):
+ 	  {
+-	    Lisp_Object v1 = top[Bstack_ref - op];
++	    Lisp_Object v1 = top[Bstack_ref - pc[-1]];
+ 	    PUSH (v1);
+ 	    NEXT;
+ 	  }
+@@ -1783,9 +1783,9 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	CASE_DEFAULT
+ 	CASE (Bconstant):
+ 	  if (BYTE_CODE_SAFE
+-	      && ! (Bconstant <= op && op < Bconstant + const_length))
++	      && ! (Bconstant <= pc[-1] && pc[-1] < Bconstant + const_length))
+ 	    emacs_abort ();
+-	  PUSH (vectorp[op - Bconstant]);
++	  PUSH (vectorp[pc[-1] - Bconstant]);
+ 	  NEXT;
+ 	}
+     }
+-- 
+2.32.0 (Apple Git-132)
+

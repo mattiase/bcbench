@@ -1,0 +1,26 @@
+From 2fcd182eff19eabaaafb57358905f775c7777023 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
+Date: Tue, 23 Sep 2025 15:01:20 +0200
+Subject: [PATCH 08/10] don't use op in FETCH2
+
+No need for it, it's just an unnecessary dependency. Harmless.
+---
+ src/bytecode.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/bytecode.c b/src/bytecode.c
+index 30f10ff565f..c38cafb8a5e 100644
+--- a/src/bytecode.c
++++ b/src/bytecode.c
+@@ -275,7 +275,7 @@ #define FETCH (*pc++)
+ /* Fetch two bytes from the bytecode stream and make a 16-bit number
+    out of them.  */
+ 
+-#define FETCH2 (op = FETCH, op | (FETCH << 8))
++#define FETCH2 (pc += 2, pc[-2] | pc[-1] << 8)
+ 
+ /* Push X onto the execution stack.  The expression X should not
+    contain TOP, to avoid competing side effects.  */
+-- 
+2.32.0 (Apple Git-132)
+

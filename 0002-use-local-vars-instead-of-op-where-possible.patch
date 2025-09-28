@@ -1,0 +1,93 @@
+From e5bfa4d8fa6e9c98e53fb4d71928f3eccfaec4d1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
+Date: Mon, 22 Sep 2025 18:34:33 +0200
+Subject: [PATCH 02/10] use local vars instead of op where possible
+
+Basic programming hygiene. Should be entirely harmless.
+---
+ src/bytecode.c | 48 ++++++++++++++++++++++++++++--------------------
+ 1 file changed, 28 insertions(+), 20 deletions(-)
+
+diff --git a/src/bytecode.c b/src/bytecode.c
+index 1b84da77383..80f3a0769cc 100644
+--- a/src/bytecode.c
++++ b/src/bytecode.c
+@@ -1105,10 +1105,12 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	  NEXT;
+ 
+ 	CASE (BlistN):
+-	  op = FETCH;
+-	  DISCARD (op - 1);
+-	  TOP = Flist (op, &TOP);
+-	  NEXT;
++	  {
++	    ptrdiff_t n = FETCH;
++	    DISCARD (n - 1);
++	    TOP = Flist (n, &TOP);
++	    NEXT;
++	  }
+ 
+ 	CASE (Blength):
+ 	  TOP = Flength (TOP);
+@@ -1224,10 +1226,12 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	  NEXT;
+ 
+ 	CASE (BconcatN):
+-	  op = FETCH;
+-	  DISCARD (op - 1);
+-	  TOP = Fconcat (op, &TOP);
+-	  NEXT;
++	  {
++	    ptrdiff_t n = FETCH;
++	    DISCARD (n - 1);
++	    TOP = Fconcat (n, &TOP);
++	    NEXT;
++	  }
+ 
+ 	CASE (Bsub1):
+ 	  TOP = (FIXNUMP (TOP) && XFIXNUM (TOP) != MOST_NEGATIVE_FIXNUM
+@@ -1410,10 +1414,12 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	  NEXT;
+ 
+ 	CASE (BinsertN):
+-	  op = FETCH;
+-	  DISCARD (op - 1);
+-	  TOP = Finsert (op, &TOP);
+-	  NEXT;
++	  {
++	    ptrdiff_t n = FETCH;
++	    DISCARD (n - 1);
++	    TOP = Finsert (n, &TOP);
++	    NEXT;
++	  }
+ 
+ 	CASE (Bpoint_max):
+ 	  PUSH (make_fixed_natnum (ZV));
+@@ -1715,14 +1721,16 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	    NEXT;
+ 	  }
+ 	CASE (BdiscardN):
+-	  op = FETCH;
+-	  if (op & 0x80)
+-	    {
+-	      op &= 0x7F;
+-	      top[-op] = TOP;
+-	    }
+-	  DISCARD (op);
+-	  NEXT;
++	  {
++	    ptrdiff_t n = FETCH;
++	    if (n & 0x80)
++	      {
++		n &= 0x7F;
++		top[-n] = TOP;
++	      }
++	    DISCARD (n);
++	    NEXT;
++	  }
+ 
+         CASE (Bswitch):
+           {
+-- 
+2.32.0 (Apple Git-132)
+

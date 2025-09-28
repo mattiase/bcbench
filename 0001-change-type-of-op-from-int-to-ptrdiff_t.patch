@@ -1,0 +1,36 @@
+From a9697276cac05f4233dbb7cdab51d41799061b10 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
+Date: Mon, 22 Sep 2025 18:33:01 +0200
+Subject: [PATCH 01/10] change type of op from int to ptrdiff_t
+
+Should be entirely harmless. Makes the code smaller on amd64 thanks to
+fewer conversions and less register pressure.
+---
+ src/bytecode.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/bytecode.c b/src/bytecode.c
+index 424d00f20ec..1b84da77383 100644
+--- a/src/bytecode.c
++++ b/src/bytecode.c
+@@ -533,7 +533,7 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
+ 
+   while (true)
+     {
+-      int op;
++      ptrdiff_t op;
+       enum handlertype type;
+ 
+       if (BYTE_CODE_SAFE && !valid_sp (bc, top))
+@@ -1676,7 +1676,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	     for that instead.  */
+ 	  /* CASE (Bstack_ref): */
+ 	  error ("Invalid byte opcode: op=%d, ptr=%"pD"d",
+-		 op, pc - 1 - bytestr_data);
++		 (unsigned char)op, pc - 1 - bytestr_data);
+ 
+ 	  /* Handy byte-codes for lexical binding.  */
+ 	CASE (Bstack_ref1):
+-- 
+2.32.0 (Apple Git-132)
+

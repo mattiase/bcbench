@@ -1,0 +1,26 @@
+From 6ca88e6091101b8f1437d904119ab5f56865d007 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
+Date: Mon, 22 Sep 2025 18:37:52 +0200
+Subject: [PATCH 04/10] don't depend on op in bad opcode error
+
+This is completely harmless.
+---
+ src/bytecode.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/bytecode.c b/src/bytecode.c
+index ba41a91a94c..6230897939e 100644
+--- a/src/bytecode.c
++++ b/src/bytecode.c
+@@ -1683,7 +1683,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 	     for that instead.  */
+ 	  /* CASE (Bstack_ref): */
+ 	  error ("Invalid byte opcode: op=%d, ptr=%"pD"d",
+-		 (unsigned char)op, pc - 1 - bytestr_data);
++		 pc[-1], pc - 1 - bytestr_data);
+ 
+ 	  /* Handy byte-codes for lexical binding.  */
+ 	CASE (Bstack_ref1):
+-- 
+2.32.0 (Apple Git-132)
+

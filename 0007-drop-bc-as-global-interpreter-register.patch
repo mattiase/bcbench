@@ -1,0 +1,73 @@
+From cb583efcb26cac0f5b57abc209c1a33a7a9e1f11 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
+Date: Mon, 22 Sep 2025 22:02:09 +0200
+Subject: [PATCH 07/10] drop bc as global interpreter register
+
+It is only used in frame setup, return, and back from setjmp, and
+can fairly cheaply be rematerialised at those points.
+---
+ src/bytecode.c | 13 ++++++++-----
+ 1 file changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/src/bytecode.c b/src/bytecode.c
+index 5a079c4a432..30f10ff565f 100644
+--- a/src/bytecode.c
++++ b/src/bytecode.c
+@@ -465,7 +465,6 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
+   /* How often GC and quit checks are performed at backward jumps.  */
+   const int QUIT_INTERVAL = 255;
+   volatile int quitcounter = QUIT_INTERVAL;
+-  struct bc_thread_state *bc = &current_thread->bc;
+ 
+   /* Values used for the first stack record when called from C.  */
+   Lisp_Object *top = NULL;
+@@ -488,6 +487,7 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
+   Lisp_Object *vectorp = XVECTOR (vector)->contents;
+ 
+   EMACS_INT max_stack = XFIXNAT (maxdepth);
++  struct bc_thread_state *bc = &current_thread->bc;
+   Lisp_Object *frame_base = bc->fp->next_stack;
+   struct bc_frame *fp = (struct bc_frame *)(frame_base + max_stack);
+ 
+@@ -539,7 +539,7 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
+       ptrdiff_t arg;
+       enum handlertype type;
+ 
+-      if (BYTE_CODE_SAFE && !valid_sp (bc, top))
++      if (BYTE_CODE_SAFE && !valid_sp (&current_thread->bc, top))
+ 	emacs_abort ();
+ 
+ #ifdef BYTE_CODE_METER
+@@ -878,6 +878,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 
+ 	CASE (Breturn):
+ 	  {
++	    struct bc_thread_state *bc = &current_thread->bc;
+ 	    Lisp_Object *saved_top = bc->fp->saved_top;
+ 	    if (saved_top)
+ 	      {
+@@ -971,7 +972,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 		handlerlist = c->next;
+ 		top = c->bytecode_top;
+ 		arg = c->bytecode_dest;
+-		bc = &current_thread->bc;
++		struct bc_thread_state *bc = &current_thread->bc;
+ 		struct bc_frame *fp = bc->fp;
+ 
+ 		Lisp_Object fun = fp->fun;
+@@ -1790,8 +1791,10 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+     }
+ 
+  exit:
+-
+-  bc->fp = bc->fp->saved_fp;
++  {
++    struct bc_thread_state *bc = &current_thread->bc;
++    bc->fp = bc->fp->saved_fp;
++  }
+ 
+   Lisp_Object result = TOP;
+   return result;
+-- 
+2.32.0 (Apple Git-132)
+
