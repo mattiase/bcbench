@@ -1,7 +1,7 @@
-From cb583efcb26cac0f5b57abc209c1a33a7a9e1f11 Mon Sep 17 00:00:00 2001
+From 8e4558cf321c07f0b95ceb6bd2ebe145e126f3dc Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 22:02:09 +0200
-Subject: [PATCH 07/10] drop bc as global interpreter register
+Subject: [PATCH 7/9] drop bc as global interpreter register
 
 It is only used in frame setup, return, and back from setjmp, and
 can fairly cheaply be rematerialised at those points.
@@ -10,13 +10,13 @@ can fairly cheaply be rematerialised at those points.
  1 file changed, 8 insertions(+), 5 deletions(-)
 
 diff --git a/src/bytecode.c b/src/bytecode.c
-index 5a079c4a432..30f10ff565f 100644
+index 7ca7f6ae374..b673cc5d493 100644
 --- a/src/bytecode.c
 +++ b/src/bytecode.c
 @@ -465,7 +465,6 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
    /* How often GC and quit checks are performed at backward jumps.  */
    const int QUIT_INTERVAL = 255;
-   volatile int quitcounter = QUIT_INTERVAL;
+   int quitcounter = QUIT_INTERVAL;
 -  struct bc_thread_state *bc = &current_thread->bc;
  
    /* Values used for the first stack record when called from C.  */
@@ -38,7 +38,7 @@ index 5a079c4a432..30f10ff565f 100644
  	emacs_abort ();
  
  #ifdef BYTE_CODE_METER
-@@ -878,6 +878,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+@@ -876,6 +876,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
  
  	CASE (Breturn):
  	  {
@@ -46,7 +46,7 @@ index 5a079c4a432..30f10ff565f 100644
  	    Lisp_Object *saved_top = bc->fp->saved_top;
  	    if (saved_top)
  	      {
-@@ -971,7 +972,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+@@ -969,7 +970,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
  		handlerlist = c->next;
  		top = c->bytecode_top;
  		arg = c->bytecode_dest;
@@ -55,7 +55,7 @@ index 5a079c4a432..30f10ff565f 100644
  		struct bc_frame *fp = bc->fp;
  
  		Lisp_Object fun = fp->fun;
-@@ -1790,8 +1791,10 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+@@ -1788,8 +1789,10 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
      }
  
   exit:

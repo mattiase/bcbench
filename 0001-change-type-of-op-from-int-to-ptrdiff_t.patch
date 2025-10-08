@@ -1,7 +1,7 @@
-From a9697276cac05f4233dbb7cdab51d41799061b10 Mon Sep 17 00:00:00 2001
+From b1b8c12b32251ca3414d32cfcfa4a7fe69399aef Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 18:33:01 +0200
-Subject: [PATCH 01/10] change type of op from int to ptrdiff_t
+Subject: [PATCH 1/9] change type of op from int to ptrdiff_t
 
 Should be entirely harmless. Makes the code smaller on amd64 thanks to
 fewer conversions and less register pressure.

@@ -1,7 +1,7 @@
-From 235e047fe2cca04ea9ae0070125e7fc359d484aa Mon Sep 17 00:00:00 2001
+From 8af91372b641fa038dbe020b538bdcfa9089cb7e Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 18:35:51 +0200
-Subject: [PATCH 03/10] use arg instead of op as argument to various multi-ops
+Subject: [PATCH 3/9] use arg instead of op as argument to various multi-ops
 
 It is used as argument into the labels varref, varset, varbind,
 op_branch, docall, and dounbind. This too should help the reg allocator.

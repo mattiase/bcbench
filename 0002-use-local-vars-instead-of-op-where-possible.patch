@@ -1,7 +1,7 @@
-From e5bfa4d8fa6e9c98e53fb4d71928f3eccfaec4d1 Mon Sep 17 00:00:00 2001
+From c47e7ef9d6567d5ee8097beea334b427895fdcb4 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 18:34:33 +0200
-Subject: [PATCH 02/10] use local vars instead of op where possible
+Subject: [PATCH 2/9] use local vars instead of op where possible
 
 Basic programming hygiene. Should be entirely harmless.
 ---

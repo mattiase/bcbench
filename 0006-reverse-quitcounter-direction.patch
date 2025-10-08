@@ -1,50 +1,48 @@
-From 00c588542b726e0ef899aa9813328029e9d8cdeb Mon Sep 17 00:00:00 2001
+From 85c616f4b060930f75fb522fc3ec0e6f7e9fe906 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Sat, 27 Sep 2025 13:13:44 +0200
-Subject: [PATCH 06/10] reverse quitcounter direction
+Subject: [PATCH 6/9] reverse quitcounter direction
 
 Count down, not up, because it's slightly more efficient than using
 8-bit wrap-around on modern architectures. Also test before modifying
 it, not after, to shorten the dependency path to the branch.
 ---
- src/bytecode.c | 14 ++++++++------
- 1 file changed, 8 insertions(+), 6 deletions(-)
+ src/bytecode.c | 12 +++++++-----
+ 1 file changed, 7 insertions(+), 5 deletions(-)
 
 diff --git a/src/bytecode.c b/src/bytecode.c
-index 69cbe16c1c2..5a079c4a432 100644
+index e116936e55d..7ca7f6ae374 100644
 --- a/src/bytecode.c
 +++ b/src/bytecode.c
 @@ -462,7 +462,9 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
  #ifdef BYTE_CODE_METER
    int volatile this_op = 0;
  #endif
--  volatile unsigned char quitcounter = 1;
+-  unsigned char quitcounter = 1;
 +  /* How often GC and quit checks are performed at backward jumps.  */
 +  const int QUIT_INTERVAL = 255;
-+  volatile int quitcounter = QUIT_INTERVAL;
++  int quitcounter = QUIT_INTERVAL;
    struct bc_thread_state *bc = &current_thread->bc;
  
    /* Values used for the first stack record when called from C.  */
-@@ -842,14 +844,14 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+@@ -842,13 +844,13 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
  	      && ! (bytestr_data - pc <= arg
  		    && arg < bytestr_data + bytestr_length - pc))
  	    emacs_abort ();
--	  unsigned char qc = quitcounter;
--	  qc += arg < 0;
--	  if (!qc)
-+	  int qc = quitcounter;
-+	  if (qc == 0)
+-	  quitcounter += arg < 0;
+-	  if (!quitcounter)
++	  if (quitcounter == 0)
  	    {
--	      qc = 1;
+-	      quitcounter = 1;
  	      maybe_gc ();
  	      maybe_quit ();
-+	      qc = QUIT_INTERVAL;
++	      quitcounter = QUIT_INTERVAL;
  	    }
-+	  qc -= arg < 0;
- 	  quitcounter = qc;
++	  quitcounter -= arg < 0;
  	  pc += arg;
  	  NEXT;
-@@ -964,7 +966,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+ 
+@@ -962,7 +964,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
  	      {
  		/* No need to restore old quitcounter; just check at the next
  		   backward branch.  */
