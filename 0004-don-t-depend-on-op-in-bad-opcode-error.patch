@@ -1,7 +1,7 @@
 From c8ac08280cdb89c03ef35e37ab3abab07061c8d5 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 18:37:52 +0200
-Subject: [PATCH 4/9] don't depend on op in bad opcode error
+Subject: [PATCH 04/10] don't depend on op in bad opcode error
 
 This is completely harmless.
 ---

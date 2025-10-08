@@ -1,7 +1,7 @@
 From 8e4558cf321c07f0b95ceb6bd2ebe145e126f3dc Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 22:02:09 +0200
-Subject: [PATCH 7/9] drop bc as global interpreter register
+Subject: [PATCH 07/10] drop bc as global interpreter register
 
 It is only used in frame setup, return, and back from setjmp, and
 can fairly cheaply be rematerialised at those points.

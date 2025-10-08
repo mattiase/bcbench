@@ -1,7 +1,7 @@
 From 85c616f4b060930f75fb522fc3ec0e6f7e9fe906 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Sat, 27 Sep 2025 13:13:44 +0200
-Subject: [PATCH 6/9] reverse quitcounter direction
+Subject: [PATCH 06/10] reverse quitcounter direction
 
 Count down, not up, because it's slightly more efficient than using
 8-bit wrap-around on modern architectures. Also test before modifying
