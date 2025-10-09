@@ -1,10 +1,10 @@
-From b1b8c12b32251ca3414d32cfcfa4a7fe69399aef Mon Sep 17 00:00:00 2001
+From 9faa70f051184a179471e655cd77973e2f790e3a Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 18:33:01 +0200
-Subject: [PATCH 01/10] change type of op from int to ptrdiff_t
+Subject: [PATCH 01/10] Change type of op from int to ptrdiff_t
 
-Should be entirely harmless. Makes the code smaller on amd64 thanks to
-fewer conversions and less register pressure.
+This makes the code smaller on amd64 thanks to fewer conversions and
+less register pressure.
 ---
  src/bytecode.c | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)

@@ -1,15 +1,19 @@
-From c2d7f5804cd0bb98e9a310a8822120653eefaf8b Mon Sep 17 00:00:00 2001
+From 55fa3b3a11ed249be676fe41ea77e905cb9e5e16 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Wed, 8 Oct 2025 18:03:08 +0200
-Subject: [PATCH 09/10] fixed registers for top and pc (gcc only)
+Subject: [PATCH 08/10] Use fixed registers for top and pc (GCC only)
 
-This makes a big difference at least on amd64.
+This makes a big difference at least on amd64. It does result in
+-Wclobbered warnings that seem difficult to silence.
+
+Clang doesn't seem to need (nor heed) these directives so we keep it
+GCC-only.
 ---
  src/bytecode.c | 18 ++++++++++++++++--
  1 file changed, 16 insertions(+), 2 deletions(-)
 
 diff --git a/src/bytecode.c b/src/bytecode.c
-index 81bab798a6e..79f52ea6685 100644
+index 26cf25352c6..dcc47b0eff4 100644
 --- a/src/bytecode.c
 +++ b/src/bytecode.c
 @@ -449,6 +449,20 @@ valid_sp (struct bc_thread_state *bc, Lisp_Object *sp)
@@ -33,8 +37,8 @@ index 81bab798a6e..79f52ea6685 100644
  /* Execute the byte-code in FUN.  ARGS_TEMPLATE is the function arity
     encoded as an integer (the one in FUN is ignored), and ARGS, of
     size NARGS, should be a vector of the actual arguments.  The
-@@ -467,8 +481,8 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
-   int quitcounter = QUIT_INTERVAL;
+@@ -468,8 +482,8 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
+   struct bc_thread_state *bc = &current_thread->bc;
  
    /* Values used for the first stack record when called from C.  */
 -  Lisp_Object *top = NULL;

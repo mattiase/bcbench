@@ -1,12 +1,12 @@
-From 8af91372b641fa038dbe020b538bdcfa9089cb7e Mon Sep 17 00:00:00 2001
+From 17fe9d72b9f372808b747ae0c6e4d5bbc89bc29f Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 18:35:51 +0200
-Subject: [PATCH 03/10] use arg instead of op as argument to various multi-ops
+Subject: [PATCH 03/10] Cease re-using op as argument into various code blocks
 
 It is used as argument into the labels varref, varset, varbind,
-op_branch, docall, and dounbind. This too should help the reg allocator.
-
-Should be entirely harmless.
+op_branch, docall, and dounbind. This too should help the register
+allocator, as the replacement, arg, isn't alive across instruction
+dispatch.
 ---
  src/bytecode.c | 69 +++++++++++++++++++++++++-------------------------
  1 file changed, 35 insertions(+), 34 deletions(-)

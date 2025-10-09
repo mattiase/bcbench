@@ -1,7 +1,7 @@
-From f89788a1b569db96714466e228a0949831b75218 Mon Sep 17 00:00:00 2001
+From 54347fc4ce03d976514edf5ca89a0db31953c88a Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Wed, 8 Oct 2025 21:14:09 +0200
-Subject: [PATCH 10/10] disable GCC -Wclobbered workaround
+Subject: [PATCH 09/10] Disable GCC -Wclobbered workaround
 
 It might be expensive and in any case isn't sufficient.
 ---
@@ -9,7 +9,7 @@ It might be expensive and in any case isn't sufficient.
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/src/bytecode.c b/src/bytecode.c
-index 79f52ea6685..c14a78c2a9b 100644
+index dcc47b0eff4..94f12da44ff 100644
 --- a/src/bytecode.c
 +++ b/src/bytecode.c
 @@ -542,7 +542,7 @@ exec_byte_code (Lisp_Object fun, ptrdiff_t args_template,
@@ -21,7 +21,7 @@ index 79f52ea6685..c14a78c2a9b 100644
    Lisp_Object *volatile saved_vectorp;
    unsigned char const *volatile saved_bytestr_data;
  #endif
-@@ -989,7 +989,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+@@ -988,7 +988,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
  		Lisp_Object fun = fp->fun;
  		Lisp_Object bytestr = AREF (fun, CLOSURE_CODE);
  		Lisp_Object vector = AREF (fun, CLOSURE_CONSTANTS);
@@ -30,7 +30,7 @@ index 79f52ea6685..c14a78c2a9b 100644
  		/* These useless assignments pacify GCC 14.2.1 x86-64
  		   <https://gcc.gnu.org/bugzilla/show_bug.cgi?id=21161>.  */
  		bytestr_data = saved_bytestr_data;
-@@ -1007,7 +1007,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+@@ -1006,7 +1006,7 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
  		pc = bytestr_data + c->bytecode_dest;
  	      }
  

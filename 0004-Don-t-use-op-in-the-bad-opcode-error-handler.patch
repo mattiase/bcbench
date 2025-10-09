@@ -1,9 +1,9 @@
-From c8ac08280cdb89c03ef35e37ab3abab07061c8d5 Mon Sep 17 00:00:00 2001
+From 97786fc923b98671a83ab38b850dc9c5bf6085b3 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Mon, 22 Sep 2025 18:37:52 +0200
-Subject: [PATCH 04/10] don't depend on op in bad opcode error
+Subject: [PATCH 04/10] Don't use op in the bad opcode error handler
 
-This is completely harmless.
+We can just as well read it from the instruction stream at this point.
 ---
  src/bytecode.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

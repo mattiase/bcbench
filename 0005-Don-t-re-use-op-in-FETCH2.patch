@@ -1,9 +1,9 @@
-From ea8597e73b94e66fc8a3efcdce8fbd04378d46c0 Mon Sep 17 00:00:00 2001
+From 94221738c4d397bb424d244909e74303408fa671 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Tue, 23 Sep 2025 15:01:20 +0200
-Subject: [PATCH 05/10] don't use op in FETCH2
+Subject: [PATCH 05/10] Don't re-use op in FETCH2
 
-No need for it, it's just an unnecessary dependency. Harmless.
+It's just an unnecessary dependency.
 ---
  src/bytecode.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

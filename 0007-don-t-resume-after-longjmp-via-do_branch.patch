@@ -1,7 +1,7 @@
-From ce18e384ef952cebf8d30710749756cac98c6586 Mon Sep 17 00:00:00 2001
+From c380655bbf0b6a8186d9e027843d7e4b0753f460 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Wed, 8 Oct 2025 14:17:46 +0200
-Subject: [PATCH 08/10] don't resume after longjmp via do_branch
+Subject: [PATCH 07/10] Don't resume after longjmp via do_branch
 
 This shortes the path after longjmp and, more importantly, removes a
 direct branch edge which made caused GCC's register allocator go haywire.
@@ -10,18 +10,18 @@ direct branch edge which made caused GCC's register allocator go haywire.
  1 file changed, 6 insertions(+), 5 deletions(-)
 
 diff --git a/src/bytecode.c b/src/bytecode.c
-index b673cc5d493..81bab798a6e 100644
+index 7ca7f6ae374..26cf25352c6 100644
 --- a/src/bytecode.c
 +++ b/src/bytecode.c
-@@ -969,7 +969,6 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+@@ -968,7 +968,6 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
  		struct handler *c = handlerlist;
  		handlerlist = c->next;
  		top = c->bytecode_top;
 -		arg = c->bytecode_dest;
- 		struct bc_thread_state *bc = &current_thread->bc;
+ 		bc = &current_thread->bc;
  		struct bc_frame *fp = bc->fp;
  
-@@ -990,14 +989,16 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
+@@ -989,14 +988,16 @@ #define DEFINE(name, value) [name] = &&insn_ ## name,
  		    const_length = ASIZE (vector);
  		    bytestr_length = SCHARS (bytestr);
  		  }

@@ -1,10 +1,10 @@
-From 85c616f4b060930f75fb522fc3ec0e6f7e9fe906 Mon Sep 17 00:00:00 2001
+From 5b35823b7dc4e17cc556c3776d6cc8af91854a39 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Engdeg=C3=A5rd?= <mattias.engdegard@gmail.com>
 Date: Sat, 27 Sep 2025 13:13:44 +0200
-Subject: [PATCH 06/10] reverse quitcounter direction
+Subject: [PATCH 06/10] Reverse quitcounter direction
 
-Count down, not up, because it's slightly more efficient than using
-8-bit wrap-around on modern architectures. Also test before modifying
+Count down, not up, because it should be slightly more efficient than
+using 8-bit wrap-around on modern machines. Also test before modifying
 it, not after, to shorten the dependency path to the branch.
 ---
  src/bytecode.c | 12 +++++++-----
