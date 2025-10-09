@@ -35,3 +35,5 @@ for rev in $revs; do
      $builddir/src/emacs -Q -batch -l bench.elc -f bench-run) >> $outfile
     echo ")" >> $outfile
 done
+
+git checkout $torev
