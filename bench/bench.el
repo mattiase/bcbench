@@ -34,7 +34,7 @@ Otherwise it is a list of names of benchmarks to run."
           (push name chosen))))
     (let* ((names (sort chosen #'string-lessp))
            (results nil))
-      (princ " ;; benchmark      elapsed    in GC GCs   non-GC\n")
+      (princ " ;; benchmark       elapsed     in GC GCs    non-GC\n")
       (dotimes (i reps)
         (message "pass %d/%d" (1+ i) reps)
         (dolist (name names)
@@ -54,7 +54,7 @@ Otherwise it is a list of names of benchmarks to run."
               (cl-assert (funcall checker result))
               (princ
                (format
-                " (%-15S %8.5f %8.5f %3d %8.5f)\n"
+                " (%-15S %9.6f %9.6f %3d %9.6f)\n"
                 name dt gc-time gcs non-gc-time))
               (push (list name dt gc-time gcs non-gc-time) results))))))))
 
